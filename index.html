@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ashma's Genius</title>
+    <style>
+        :root { --main-pink: #ff85a2; --soft-bg: #fff5f7; }
+        body { font-family: 'Helvetica', sans-serif; background: var(--soft-bg); margin: 0; display: flex; flex-direction: column; height: 100vh; }
+        header { background: white; padding: 25px; text-align: center; box-shadow: 0 4px 15px rgba(255,133,162,0.2); border-bottom: 2px solid var(--main-pink); }
+        h1 { color: var(--main-pink); margin: 0; font-size: 1.8rem; letter-spacing: 1px; }
+        #chat-window { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 15px; }
+        .msg { max-width: 85%; padding: 12px 18px; border-radius: 25px; font-size: 1rem; line-height: 1.5; animation: fadeIn 0.3s ease; }
+        .user { align-self: flex-end; background: var(--main-pink); color: white; border-bottom-right-radius: 2px; }
+        .bot { align-self: flex-start; background: white; color: #444; border-bottom-left-radius: 2px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        footer { padding: 20px; background: white; display: flex; gap: 10px; box-shadow: 0 -4px 15px rgba(0,0,0,0.03); }
+        input { flex: 1; padding: 15px; border: 2px solid #eee; border-radius: 30px; outline: none; transition: 0.3s; }
+        input:focus { border-color: var(--main-pink); }
+        button { background: var(--main-pink); color: white; border: none; padding: 0 25px; border-radius: 30px; font-weight: bold; cursor: pointer; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+<header>
+    <h1>Hey asham!</h1>
+    <p style="margin-top: 5px; color: #999;">Im your Personal Genius AI Assistant bbg </p>
+</header>
+<div id="chat-window">
+    <div class="msg bot">Hello Ashma! I'm your private AI, gifted to you by fahim so that you dont feel his absence. How can I help you today? ✨</div>
+</div>
+<footer>
+    <input type="text" id="userInput" placeholder="Ask me anything...">
+    <button onclick="send()">Send</button>
+</footer>
+<script>
+    // 1. Paste your Groq Key here
+    const API_KEY = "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"; 
+    
+    // 2. Use a fast Groq model (Llama 3.3 is excellent)
+    const MODEL_NAME = "llama-3.3-70b-versatile"; 
+
+    async function send() {
+        const input = document.getElementById('userInput');
+        const window = document.getElementById('chat-window');
+        if (!input.value) return;
+
+        const val = input.value;
+        input.value = '';
+        
+        // Show user message
+        window.innerHTML += `<div class="msg user">${val}</div>`;
+        window.scrollTop = window.scrollHeight;
+
+        // Show a "Thinking..." bubble
+        const thinkingId = "thinking-" + Date.now();
+        window.innerHTML += `<div class="msg bot" id="${thinkingId}">...</div>`;
+
+        try {
+            // Groq uses a different URL than Poe
+            const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+                method: "POST",
+                headers: { 
+                    "Content-Type": "application/json", 
+                    "Authorization": `Bearer ${API_KEY}` 
+                },
+                body: JSON.stringify({ 
+                    model: MODEL_NAME, 
+                    messages: [
+                        { role: "system", content: "You are Ashma's Personal Assistant, a birthday gift from fahim. Be brilliant, witty, and helpful." },
+                        { role: "user", content: val } 
+                    ] 
+                })
+            });
+
+            const data = await res.json();
+            const reply = data.choices[0].message.content;
+
+            // Replace "Thinking..." with the real answer
+            document.getElementById(thinkingId).textContent = reply;
+            window.scrollTop = window.scrollHeight;
+
+        } catch (e) {
+            document.getElementById(thinkingId).textContent = "Error: Please check your internet or API key.";
+            console.error(e);
+        }
+    }
+</script>
+</body>
+</html>
